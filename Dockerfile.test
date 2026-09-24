@@ -1,0 +1,7 @@
+FROM php:8.1-cli
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+# Text folds through \Normalizer (ext-intl) — territorio's own Dockerfile.test
+# records the lesson and the mechanism: install-php-extensions handles the
+# ICU dependency the raw docker-php-ext-install cannot build without.
+COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
+RUN install-php-extensions intl
