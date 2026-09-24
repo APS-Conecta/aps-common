@@ -4,4 +4,6 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 # records the lesson and the mechanism: install-php-extensions handles the
 # ICU dependency the raw docker-php-ext-install cannot build without.
 COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
-RUN install-php-extensions intl
+# zip is composer's: it cannot unpack a dist archive without it — the apps'
+# own Dockerfile.test records the lesson; intl is ours (see below).
+RUN install-php-extensions zip intl
