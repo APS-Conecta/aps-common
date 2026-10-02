@@ -65,13 +65,17 @@ doctrine, second artifact.
 
 ## Consumers
 
-`territorio` and `farmacia` — both consume all four surfaces through their
-committed subtrees. A breaking change here has exactly that blast radius, and
-both apps' `aps-drift` gates go red until they re-sync and commit, which is
-the fence: the package cannot move without every consumer moving with it.
+`territorio`, `farmacia` and `estadistica` consume all four surfaces through
+their committed subtrees; `epidemiologia` consumes the JS half only
+(`src/aps/`). A breaking change here has exactly that blast radius, and the
+apps' `aps-drift` gates go red until they re-sync and commit, which is the
+fence: the package cannot move without every consumer moving with it. After a
+merge here, the Integrator routine opens one `🔗 Adopt:` PR per app that does
+the re-sync.
 
 ## Tests
 
 The suite runs in a bare PHP container, the apps' shape — its `test` Makefile
 target builds the image and runs phpunit; the JS half's conformance corpus is
-shared with the apps' vitest suites.
+shared with the apps' vitest suites, and `node --test js/*.test.js` runs it
+here. CI (`.github/workflows/ci.yml`) runs both on every pull request.

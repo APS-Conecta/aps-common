@@ -1,0 +1,48 @@
+# The package's own suites, run by a machine instead of by hand.
+#
+# Until this file, `.github/workflows/` held docs.yml alone: a green PR here meant "the markdown
+# links resolve" and nothing more, though every app copies this code (territorio, estadistica and
+# farmacia go red on `make aps-drift` the moment it changes). The apps' CI proves their copy matches;
+# only this job proves the package itself works. PHP: the Makefile's `test` target, as the README's
+# Tests section says. JS: the node:test conformance file beside the code.
+name: CI
+
+# `main` and pull requests, NOT every push — a feature-branch commit is checked by its PR.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to the same PR supersedes the run in flight.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php:
+    name: PHP tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # No setup-php: the target runs inside Dockerfile.test, which carries intl —
+      # without it the accent tests pass by not running.
+      - name: Unit tests
+        run: make test
+
+  js:
+    name: JS tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      # node:test, no dependencies — the fold corpus the apps' vitest suites also read.
+      # A glob, not the directory: `node --test js/` reads `js` as one module and fails.
+      - name: Conformance tests
+        run: node --test js/*.test.js
