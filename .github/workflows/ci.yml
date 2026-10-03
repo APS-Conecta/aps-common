@@ -16,10 +16,10 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same PR supersedes the run in flight.
+# A newer push to the same PR supersedes the run in flight; every `main` commit keeps its own result.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   php:

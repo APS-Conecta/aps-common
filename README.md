@@ -11,8 +11,8 @@ the package's own suite never loads.
 
 ## Status
 
-Stable and consumed by both apps (2026-09-25). What is here is done and
-gated; nothing is speculative. The package is the org's first runtime
+Stable and consumed by all four apps (see Consumers). What is here is done
+and gated; nothing is speculative. The package is the org's first runtime
 composer dependency — the consumption doctrine is the committed-subtree one
 recorded below, not a packagist publish.
 
@@ -67,8 +67,9 @@ doctrine, second artifact.
 
 `territorio`, `farmacia` and `estadistica` consume all four surfaces through
 their committed subtrees; `epidemiologia` consumes the JS half only
-(`src/aps/`). A breaking change here has exactly that blast radius, and the
-apps' `aps-drift` gates go red until they re-sync and commit, which is the
+(`src/aps/`). A breaking change here has exactly that blast radius, and
+territorio's, farmacia's and estadistica's CI `aps-drift` gates go red until
+they re-sync and commit (epidemiologia's CI has no drift step), which is the
 fence: the package cannot move without every consumer moving with it. After a
 merge here, the Integrator routine opens one `🔗 Adopt:` PR per app that does
 the re-sync.
