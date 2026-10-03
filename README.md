@@ -11,8 +11,8 @@ the package's own suite never loads.
 
 ## Status
 
-Stable and consumed by both apps (2026-09-25). What is here is done and
-gated; nothing is speculative. The package is the org's first runtime
+Stable and consumed by all four apps (see Consumers). What is here is done
+and gated; nothing is speculative. The package is the org's first runtime
 composer dependency — the consumption doctrine is the committed-subtree one
 recorded below, not a packagist publish.
 
@@ -65,13 +65,18 @@ doctrine, second artifact.
 
 ## Consumers
 
-`territorio` and `farmacia` — both consume all four surfaces through their
-committed subtrees. A breaking change here has exactly that blast radius, and
-both apps' `aps-drift` gates go red until they re-sync and commit, which is
-the fence: the package cannot move without every consumer moving with it.
+`territorio`, `farmacia` and `estadistica` consume all four surfaces through
+their committed subtrees; `epidemiologia` consumes the JS half only
+(`src/aps/`). A breaking change here has exactly that blast radius, and
+territorio's, farmacia's and estadistica's CI `aps-drift` gates go red until
+they re-sync and commit (epidemiologia's CI has no drift step), which is the
+fence: the package cannot move without every consumer moving with it. After a
+merge here, the Integrator routine opens one `🔗 Adopt:` PR per app that does
+the re-sync.
 
 ## Tests
 
 The suite runs in a bare PHP container, the apps' shape — its `test` Makefile
 target builds the image and runs phpunit; the JS half's conformance corpus is
-shared with the apps' vitest suites.
+shared with the apps' vitest suites, and `node --test js/*.test.js` runs it
+here. CI (`.github/workflows/ci.yml`) runs both on every pull request.
