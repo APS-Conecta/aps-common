@@ -33,8 +33,8 @@ runtime dependencies beyond PHP ^8.1, so there is nothing to attribute.
 
 Per app: a composer path repository pointing at the sibling checkout plus a
 require of `aps/common`, with the `vendor/aps/common/src` subtree COMMITTED
-in each app — release tarballs are `git archive` of the tracked tree, so the
-package must ride inside it (see each gestion `provisioning/apps/<app>/VENDOR`).
+in each app — the committed-subtree distribution doctrine is
+[ADR-0001](docs/adr/0001-committed-subtree-is-the-distribution.md).
 `vendor/autoload.php` is not committed; each app's `Application.php` registers
 a small PSR-4 autoloader for `APS\Common\` instead. PHP `^8.1` is the floor
 (territorio pins `config.platform.php 8.1`; a higher floor would make the
