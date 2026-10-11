@@ -95,7 +95,7 @@ The consequence of the committed subtree: the package cannot move without
 every consumer moving with it. A breaking change leaves territorio's,
 farmacia's and estadistica's `aps-drift` CI gates red until each re-syncs and
 commits; after a merge here, the Integrator routine opens one `🔗 Adopt:` PR
-per app. epidemiologia consumes the JS half only and carries no drift gate —
-the fence's one declared gap.
+per app. epidemiologia consumes the JS half only and its CI runs no drift gate (its
+Makefile has `aps-drift`, run by hand) — the fence's one declared gap.
 _Avoid_: version pin, breaking-change policy (there is no version and no
 semver contract; the fence is the red gate itself)
