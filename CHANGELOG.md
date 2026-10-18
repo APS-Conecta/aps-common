@@ -18,9 +18,12 @@ Versioning: [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- The README is now in Spanish with the five-section contract, and the repo opts into the Spanish-docs regime (`.github/docs-es`, refreshed vendored checker and profiles).
 - README §Install cites ADR-0001 for the committed-subtree rationale instead
   of restating it.
 
 ### Fixed
 
 ### Removed
+
+- `docs/index.md`: the authority table is retired with the manuals (repo-docs ADR 0006); the README's Documentación section now names the documents that travel with the code.

@@ -1,82 +1,39 @@
 # aps-common
 
-Shared text rules for the APS Conecta own apps, stated once: the CSV dialect
-(`Csv`), the fold/slug family (`Text` + the JS half in `js/`), the refusal
-posture (`Refusal`/`Refuses`), and the client's one error shape (`js/api.js`).
-Everything here is byte-identical-by-doctrine: code two apps would otherwise
-copy-adapt until the copies drift (architecture review L0-01..L0-07). This is
-a composer library, not an app — no appinfo, no routes, no database; it
-depends on no OCP class except the one deliberately-OCP-bound trait, which
-the package's own suite never loads.
+Reglas de texto compartidas por las aplicaciones propias de APS Conecta, enunciadas una sola vez: el dialecto CSV (`Csv`), la familia de plegado y slugs (`Text` y su mitad JS en `js/`), la postura de rechazo (`Refusal`/`Refuses`) y la única forma del error en el cliente (`js/api.js`).
 
-## Status
+## Qué es
 
-Stable and consumed by all four apps (see Consumers). What is here is done
-and gated; nothing is speculative. The package is the org's first runtime
-composer dependency — the consumption doctrine is the committed-subtree one
-recorded below, not a packagist publish.
+Una biblioteca de Composer, no una aplicación: no tiene `appinfo`, rutas ni base de datos, y no depende de ninguna clase OCP salvo un trait deliberadamente ligado a OCP, que la batería de pruebas del propio paquete nunca carga. Todo lo que contiene es idéntico byte a byte por doctrina: código que dos aplicaciones, de otro modo, copiarían y adaptarían hasta que las copias divergieran.
 
-## Quickstart
+Una regla pertenece aquí cuando dos o más aplicaciones deben coincidir en su comportamiento y una divergencia rompe en silencio búsquedas o viajes de ida y vuelta: el dialecto CSV de es-CL, el plegado de acentos, los slugs, la neutralización de fórmulas y la forma del mensaje de error. Las formas propias de cada aplicación no se mueven: la exportación con pérdida de territorio y la planilla de ida y vuelta de farmacia son distintas a propósito.
 
-1. Clone it as a sibling of the app checkouts — the apps' sync targets
-   resolve the package at `../aps-common`.
-2. Verify the package's own suite green: its `test` Makefile target (a bare
-   PHP container, the apps' shape — no Nextcloud needed).
+## Documentación
 
-## Licence
+La explicación completa —las cuatro superficies, el contrato de rechazo, la distribución y el cerco— vive en el sitio de documentación, en [aps-common](https://aps-conecta.github.io/documentation/desarrollo/aps-common.html). Dentro de este repositorio quedan solo los documentos que viajan con el código:
 
-AGPL-3.0-or-later (gestion ADR-0010) — the obligation is inherited from what
-the apps link, not chosen here. Third-party notices: this package has no
-runtime dependencies beyond PHP ^8.1, so there is nothing to attribute.
+- [`CONTEXT.md`](CONTEXT.md): el vocabulario (las cuatro superficies y los términos de la doctrina), en inglés.
+- [`docs/adr/0001-committed-subtree-is-the-distribution.md`](docs/adr/0001-committed-subtree-is-the-distribution.md): por qué el subárbol versionado, y no una publicación, es la distribución.
+- [`src/`](src/) y [`js/`](js/): la API pública. El código fuente es la API; las firmas no se repiten en ningún documento.
+- [`CHANGELOG.md`](CHANGELOG.md): qué cambió y cuándo.
 
-## Install
+Los números de ADR son direcciones: una decisión nunca se elimina, y la que la reemplaza la enlaza hacia adelante.
 
-Per app: a composer path repository pointing at the sibling checkout plus a
-require of `aps/common`, with the `vendor/aps/common/src` subtree COMMITTED
-in each app — the committed-subtree distribution doctrine is
-[ADR-0001](docs/adr/0001-committed-subtree-is-the-distribution.md).
-`vendor/autoload.php` is not committed; each app's `Application.php` registers
-a small PSR-4 autoloader for `APS\Common\` instead. PHP `^8.1` is the floor
-(territorio pins `config.platform.php 8.1`; a higher floor would make the
-package uninstallable there).
+## Estado
 
-## API
+Estable, y consumido por las cuatro aplicaciones propias: `territorio`, `farmacia` y `estadistica` usan las cuatro superficies mediante sus subárboles versionados, y `epidemiologia` usa solo la mitad JS (`src/aps/`). Lo que hay aquí está terminado y verificado; nada es especulativo. Es la primera dependencia de Composer en tiempo de ejecución de la organización, y se distribuye por subárbol versionado, no por una publicación en Packagist.
 
-The public surface is the source: [`src/`](src/) for the PHP half (`Csv`,
-`Text`, `Refusal`, `Refuses`) and [`js/`](js/) for the JS half (`filters.js`,
-`api.js` + the fold conformance corpus). Signatures are never restated here —
-they would rot.
+Un cambio incompatible tiene exactamente ese alcance: las compuertas `aps-drift` de territorio, farmacia y estadistica se ponen en rojo hasta que cada una vuelve a sincronizar y confirma (la integración continua de epidemiologia no tiene paso de deriva). Ese es el cerco: el paquete no puede avanzar sin que avancen sus consumidores. Tras una fusión aquí, la rutina Integrator abre un PR `🔗 Adopt:` por aplicación que hace la resincronización.
 
-## What belongs here
+## Inicio rápido de desarrollo
 
-A rule two or more apps must agree on *behaviorally*, where divergence
-silently breaks lookups or round-trips: the es-CL CSV dialect, accent folding,
-slugs, the formula defusing, the error-message shape. App-specific shapes
-never move — territorio's lossy export and farmacia's round-trip planilla are
-deliberately different.
+1. Clonar el repositorio como hermano de las copias de trabajo de las aplicaciones: sus objetivos de sincronización resuelven el paquete en `../aps-common`.
+2. Verificar la batería propia en verde con el objetivo `test` del Makefile (un contenedor PHP básico, igual que las aplicaciones; no requiere Nextcloud). La mitad JS se prueba con `node --test js/*.test.js`; su corpus de conformidad lo comparten las baterías vitest de las aplicaciones. La integración continua (`.github/workflows/ci.yml`) ejecuta ambas en cada pull request.
 
-## How apps consume it
+Para consumirlo desde una aplicación: un repositorio de tipo ruta de Composer que apunte a la copia hermana, un `require` de `aps/common`, y el subárbol `vendor/aps/common/src` confirmado en la aplicación (justificación en el [ADR 0001](docs/adr/0001-committed-subtree-is-the-distribution.md)). `vendor/autoload.php` no se confirma: el `Application.php` de cada aplicación registra un pequeño cargador PSR-4 para `APS\Common\`. El piso es PHP `^8.1`, porque territorio fija `config.platform.php 8.1` y un piso mayor haría el paquete no instalable allí.
 
-After editing the package, run each app's `aps-sync` Makefile target (copies
-`src/` → `vendor/aps/common/src/`, the stub → `tests/stubs/`, and `js/` →
-`src/aps/`), then its `aps-drift` target to prove the committed subtree
-equals the package. CI runs `aps-drift` beside the js/ rebuild arm — same
-doctrine, second artifact.
+Tras editar el paquete, ejecutar el objetivo `aps-sync` de cada aplicación (copia `src/` a `vendor/aps/common/src/`, el stub a `tests/stubs/` y `js/` a `src/aps/`) y luego su objetivo `aps-drift`, que prueba que el subárbol confirmado es igual al paquete.
 
-## Consumers
+## Licencia
 
-`territorio`, `farmacia` and `estadistica` consume all four surfaces through
-their committed subtrees; `epidemiologia` consumes the JS half only
-(`src/aps/`). A breaking change here has exactly that blast radius, and
-territorio's, farmacia's and estadistica's CI `aps-drift` gates go red until
-they re-sync and commit (epidemiologia's CI has no drift step), which is the
-fence: the package cannot move without every consumer moving with it. After a
-merge here, the Integrator routine opens one `🔗 Adopt:` PR per app that does
-the re-sync.
-
-## Tests
-
-The suite runs in a bare PHP container, the apps' shape — its `test` Makefile
-target builds the image and runs phpunit; the JS half's conformance corpus is
-shared with the apps' vitest suites, and `node --test js/*.test.js` runs it
-here. CI (`.github/workflows/ci.yml`) runs both on every pull request.
+AGPL-3.0-or-later (ADR-0010 de gestion): la obligación viene de lo que enlazan las aplicaciones, no de una elección de este paquete. No tiene dependencias de ejecución más allá de PHP ^8.1, así que no hay avisos de terceros que atribuir; los avisos y licencias de la organización viven en [Aviso y licencias](https://aps-conecta.github.io/documentation/aviso.html).
