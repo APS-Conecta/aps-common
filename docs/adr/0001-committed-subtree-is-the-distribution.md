@@ -23,7 +23,7 @@ resulting `vendor/aps/common/src` subtree; the JS half rides committed at
 `src/aps/`. `vendor/autoload.php` is not committed — each app's
 `Application.php` registers a small PSR-4 autoloader for `APS\Common\`
 instead. The subtree carries code only: this package's docs (README,
-CONTEXT, this ADR, the index) live here, outside the subtree, and are never
+CONTEXT, this ADR) live here, outside the subtree, and are never
 copied into the consumers.
 
 A decision that replaces this one links forward from here; the number stays
@@ -35,8 +35,7 @@ an address.
   with it. Each app's `aps-sync` copies the package in and its `aps-drift`
   proves the committed copy equals the package; territorio's, farmacia's and
   estadistica's CI run the drift gate, so a breaking change here leaves their
-  gates red until each re-syncs and commits. After a merge here the
-  Integrator routine opens one `🔗 Adopt:` PR per app.
+  gates red until each re-syncs and commits.
 - epidemiologia consumes the JS half only and carries no drift gate — the
   fence's one declared gap, known and accepted.
 - A copy inside an app can be edited locally in an emergency; the next
