@@ -68,7 +68,7 @@ display policy)
 **Byte-identical by doctrine**:
 What ships here is extracted verbatim from the apps — the same bytes the apps
 ran, not a re-inspired rewrite — because the copies it replaces had already
-begun to drift (architecture review L0-01..L0-07). The doctrine binds the
+begun to drift. The doctrine binds the
 extraction; the drift gates hold it.
 _Avoid_: shared library, refactor (a library suggests a published dependency;
 this is the same code, moved once)
@@ -94,8 +94,7 @@ app, never from here)
 The consequence of the committed subtree: the package cannot move without
 every consumer moving with it. A breaking change leaves territorio's,
 farmacia's and estadistica's `aps-drift` CI gates red until each re-syncs and
-commits; after a merge here, the Integrator routine opens one `🔗 Adopt:` PR
-per app. epidemiologia consumes the JS half only and carries no drift gate —
+commits. epidemiologia consumes the JS half only and carries no drift gate —
 the fence's one declared gap.
 _Avoid_: version pin, breaking-change policy (there is no version and no
 semver contract; the fence is the red gate itself)

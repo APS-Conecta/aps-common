@@ -23,7 +23,7 @@ Los números de ADR son direcciones: una decisión nunca se elimina, y la que la
 
 Estable, y consumido por las cuatro aplicaciones propias: `territorio`, `farmacia` y `estadistica` usan las cuatro superficies mediante sus subárboles versionados, y `epidemiologia` usa solo la mitad JS (`src/aps/`). Lo que hay aquí está terminado y verificado; nada es especulativo. Es la primera dependencia de Composer en tiempo de ejecución de la organización, y se distribuye por subárbol versionado, no por una publicación en Packagist.
 
-Un cambio incompatible tiene exactamente ese alcance: las compuertas `aps-drift` de territorio, farmacia y estadistica se ponen en rojo hasta que cada una vuelve a sincronizar y confirma (la integración continua de epidemiologia no tiene paso de deriva). Ese es el cerco: el paquete no puede avanzar sin que avancen sus consumidores. Tras una fusión aquí, la rutina Integrator abre un PR `🔗 Adopt:` por aplicación que hace la resincronización.
+Un cambio incompatible tiene exactamente ese alcance: las compuertas `aps-drift` de territorio, farmacia y estadistica se ponen en rojo hasta que cada una vuelve a sincronizar y confirma (la integración continua de epidemiologia no tiene paso de deriva). Ese es el cerco: el paquete no puede avanzar sin que avancen sus consumidores.
 
 ## Inicio rápido de desarrollo
 
