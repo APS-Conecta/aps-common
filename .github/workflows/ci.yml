@@ -1,10 +1,7 @@
 # The package's own suites, run by a machine instead of by hand.
 #
-# Until this file, `.github/workflows/` held docs.yml alone: a green PR here meant "the markdown
-# links resolve" and nothing more, though every app copies this code (territorio, estadistica and
-# farmacia go red on `make aps-drift` the moment it changes). The apps' CI proves their copy matches;
-# only this job proves the package itself works. PHP: the Makefile's `test` target, as the README's
-# Tests section says. JS: the node:test conformance file beside the code.
+# An app's `make aps-drift` proves its copy matches; only this job proves the package itself works.
+# PHP: the Makefile's `test` target. JS: the node:test conformance file beside the code.
 name: CI
 
 # `main` and pull requests, NOT every push — a feature-branch commit is checked by its PR.
