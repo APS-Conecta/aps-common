@@ -1,9 +1,0 @@
-{
-	"name": "aps-common",
-	"private": true,
-	"license": "AGPL-3.0-or-later",
-	"devDependencies": {
-		"eslint": "^10.16.0",
-		"vue-eslint-parser": "^10.5.1"
-	}
-}
