@@ -1,10 +1,11 @@
 # aps-common context
 
 The vocabulary of the org's shared text rules — the words this package and its
-consumers use for the four behavioral surfaces and the distribution doctrine.
-It is a glossary only: how an app consumes the package is
-[`README.md`](README.md)'s to state, and the distribution decision is
-[ADR-0001](docs/adr/0001-committed-subtree-is-the-distribution.md)'s.
+consumers use for the four behavioral surfaces, the theme rule and the
+distribution doctrine. It is a glossary only: how an app consumes the package
+is [`README.md`](README.md)'s to state, and the distribution decisions are
+[ADR-0001](docs/adr/0001-committed-subtree-is-the-distribution.md)'s and
+[ADR-0002](docs/adr/0002-dev-tooling-is-read-from-the-clone.md)'s.
 
 ## Language
 
@@ -63,6 +64,20 @@ failed save must not put clinical data into devtools.
 _Avoid_: error handling, toast (the shape is what every catch reads, not a
 display policy)
 
+### Dev-only tooling
+
+**Theme rule**:
+The ESLint rule `aps-common/theme-only` in `eslint/theme.mjs`, extracted from
+Estadística's lint: the theme is the only source of colour and font, so an
+app's sources under `src/` write no hex colour or `rgb()` or `hsl()` call in
+a `.vue` file's template or style blocks, no CSS colour name where CSS or SVG
+paint is written, and no font family anywhere. A comment, a `var()` fallback
+and a colour kept as data in a script are not read. Its self-tests,
+`eslint/theme.test.mjs`, list what it flags and what it passes. An app reads
+it from the clone.
+_Avoid_: theme lint rules (it is one rule), style check (the org's shared
+style-check workflow is another check)
+
 ### Doctrine
 
 **Byte-identical by doctrine**:
@@ -82,6 +97,16 @@ _Avoid_: vendored dependency, install (the gestion vocabulary reserves
 "vendored" for someone else's tarball; nothing here is installed — it is
 committed)
 
+**Read from the clone**:
+Dev-only tooling an app imports from the aps-common clone beside it
+(`../aps-common/`), never synced: ADR-0002's exception to the committed
+subtree. It sits in its own top-level folder, outside the paths `aps-sync`
+copies, and imports nothing from npm, because the clone has no
+`node_modules`. The consumer fence does not hold it: a change reaches every
+app's next lint run with no sync, so the CHANGELOG marks it breaking.
+_Avoid_: dev dependency (nothing lands in the app's `package.json` or tree:
+the app's import points into the clone)
+
 **`aps-sync` / `aps-drift`**:
 Each consuming app's Makefile pair. `aps-sync` copies the package in (`src/`
 → `vendor/aps/common/src/`, the stub → `tests/stubs/`, `js/` → `src/aps/`);
@@ -92,9 +117,9 @@ app, never from here)
 
 **Consumer fence**:
 The consequence of the committed subtree: the package cannot move without
-every consumer moving with it. A breaking change leaves territorio's,
-farmacia's and estadistica's `aps-drift` CI gates red until each re-syncs and
-commits. epidemiologia consumes the JS half only and carries no drift gate —
+every consumer moving with it. A breaking change leaves recursos-humanos's,
+estadistica's, totem's, territorio's and farmacia's `aps-drift` CI gates red
+until each re-syncs and commits. epidemiologia consumes the JS half only and carries no drift gate —
 the fence's one declared gap.
 _Avoid_: version pin, breaking-change policy (there is no version and no
 semver contract; the fence is the red gate itself)

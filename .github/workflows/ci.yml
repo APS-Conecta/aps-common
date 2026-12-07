@@ -1,7 +1,7 @@
 # The package's own suites, run by a machine instead of by hand.
 #
 # An app's `make aps-drift` proves its copy matches; only this job proves the package itself works.
-# PHP: the Makefile's `test` target. JS: the node:test conformance file beside the code.
+# PHP: the Makefile's `test` target. JS: the node:test conformance file beside the code, then the theme rule's self-tests.
 name: CI
 
 # `main` and pull requests, NOT every push — a feature-branch commit is checked by its PR.
@@ -43,3 +43,7 @@ jobs:
       # A glob, not the directory: `node --test js/` reads `js` as one module and fails.
       - name: Conformance tests
         run: node --test js/*.test.js
+      # The theme rule's self-tests lint planted sources through ESLint, the lockfile's devDependencies.
+      - run: npm ci
+      - name: Theme rule self-tests
+        run: node --test eslint/*.test.mjs
