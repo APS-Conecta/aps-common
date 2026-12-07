@@ -1,6 +1,15 @@
 // The theme is the only source of colour and font (Estadística #83): src/ reads Nextcloud's CSS variables, and the suite's
 // theme gives the brand, light or dark. A comment is not read: blanked, it keeps every other line and column.
-const WRITTEN = /#[\da-f]{3,8}\b|\b(?:rgb|hsl)a?\(|\bfont-?family\b/gi
+// A font family is read everywhere, a script's included.
+const FONT_FAMILY = /\bfont-?family\b/gi
+// A colour in a script is data (an <input type="color">'s value, a record's colour, a contrast's input): a hex or an
+// rgb() or hsl() call is read in a .vue file's template and style blocks, never in a script.
+const COLOUR = /#[\da-f]{3,8}\b|\b(?:rgb|hsl)a?\(/gi
+const SCRIPT_BLOCK = /(<script\b[^>]*>)([\s\S]*?)(?=<\/script>)/g
+// A var() fallback paints only where the theme lacks the variable, so the theme still gives the colour: it is not read.
+// One level of nested call, a var() inside a fallback being read as its own, never past a declaration's or an
+// attribute's end: a call it cannot close keeps its fallback read.
+const FALLBACK = /(\bvar\(\s*--[\w-]+\s*,)((?:[^();{}<>"']|\([^();{}<>"']*\))*)(?=\))/gi
 // CSS's 148 named colours. A name means a colour only where CSS or SVG paint is written: a style block's or a style
 // attribute's declarations, where the font shorthand, which names a family, is read too, and an SVG paint attribute.
 const NAMES = `aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood
@@ -44,8 +53,12 @@ const themeOnly = {
 		return {
 			'Program:exit'() {
 				const report = (index, found) => context.report({ loc: sourceCode.getLocFromIndex(index), messageId: 'written', data: { found } })
-				const text = uncommented(sourceCode)
-				for (const match of text.matchAll(WRITTEN)) {
+				const text = uncommented(sourceCode).replace(FALLBACK, (_, call, fallback) => call + blank(fallback))
+				for (const match of text.matchAll(FONT_FAMILY)) {
+					report(match.index, match[0])
+				}
+				const unscripted = context.filename.endsWith('.vue') ? text.replace(SCRIPT_BLOCK, (_, open, script) => open + blank(script)) : ''
+				for (const match of unscripted.matchAll(COLOUR)) {
 					report(match.index, match[0])
 				}
 				const named = (value, at) => {
