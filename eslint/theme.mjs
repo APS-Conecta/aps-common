@@ -27,7 +27,7 @@ rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen sea
 slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white
 whitesmoke yellow yellowgreen`
 const NAMED = new RegExp(`(?<![\\w-])(?:${NAMES.split(/\s+/).join('|')})(?![\\w-])`, 'gi')
-const STYLE_BLOCK = /<style\b[^>]*>([\s\S]*?)<\/style>/dg
+const STYLE_BLOCK = /(<style\b[^>]*>)([\s\S]*?)(?=<\/style>)/dg
 // An attribute, bound or not, in either quote, its value ending at its own closing quote: style's declarations, or paint.
 const ATTRIBUTE = /\s(?:v-bind:|:)?(style|fill|stroke|stop-color|flood-color|lighting-color|color)=(["'])([\s\S]*?)\2/dg
 const DECLARATION = /([\w-]+)['"]?\s*:([^;{}]*)(?=[;}]|$)/dg
@@ -40,7 +40,7 @@ function uncommented(sourceCode) {
 	for (const { range: [start, end] } of [...sourceCode.getAllComments(), ...(sourceCode.ast.templateBody?.comments ?? [])]) {
 		text = text.slice(0, start) + blank(text.slice(start, end)) + text.slice(end)
 	}
-	return text.replace(/(<style\b[^>]*>)([\s\S]*?)(?=<\/style>)/g, (_, open, css) => open + css.replace(/\/\*[\s\S]*?\*\//g, blank))
+	return text.replace(STYLE_BLOCK, (_, open, css) => open + css.replace(/\/\*[\s\S]*?\*\//g, blank))
 }
 
 const themeOnly = {
@@ -66,7 +66,7 @@ const themeOnly = {
 						report(at + name.index, name[0])
 					}
 				}
-				const css = [...text.matchAll(STYLE_BLOCK)].map((block) => [block[1], block.indices[1][0]])
+				const css = [...text.matchAll(STYLE_BLOCK)].map((block) => [block[2], block.indices[2][0]])
 				for (const { 1: attribute, 3: value, indices } of text.matchAll(ATTRIBUTE)) {
 					if (attribute === 'style') {
 						css.push([value, indices[3][0]])
