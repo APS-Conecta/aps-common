@@ -1,0 +1,10 @@
+{
+  "devDependencies": {
+    "@nextcloud/eslint-config": "^9.0.1",
+    "eslint": "^10.16.0"
+  },
+  "type": "module",
+  "scripts": {
+    "lint-js": "eslint"
+  }
+}

@@ -1,7 +1,8 @@
 # The package's own suites, run by a machine instead of by hand.
 #
 # An app's `make aps-drift` proves its copy matches; only this job proves the package itself works.
-# PHP: the Makefile's `test` target. JS: the node:test conformance file beside the code.
+# PHP: the Makefile's `test` target, which starts with its `style` target (rule 13's code style). JS: the node:test
+# conformance file beside the code.
 name: CI
 
 # `main` and pull requests, NOT every push — a feature-branch commit is checked by its PR.
@@ -25,9 +26,14 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      # No setup-php: the target runs inside Dockerfile.test, which carries intl —
+      # The `style` target runs ESLint on the runner, from the devDependencies.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      # No setup-php: its PHP steps run inside Dockerfile.test, which carries intl —
       # without it the accent tests pass by not running.
-      - name: Unit tests
+      - name: Style and unit tests
         run: make test
 
   js:

@@ -20,7 +20,7 @@ export const fold = (value) => String(value ?? '')
 export function textMatches(query, fields) {
 	const needle = fold(query).trim()
 	if (needle === '') {
-		return true
+		return true;
 	}
 
 	return fields.some((field) => fold(field).includes(needle))

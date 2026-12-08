@@ -7,3 +7,5 @@ COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr
 # zip is composer's: it cannot unpack a dist archive without it — the apps'
 # own Dockerfile.test records the lesson; intl is ours (see below).
 RUN install-php-extensions zip intl
+# Rule 13's shell tool (make style), pinned by version and sha256.
+COPY --from=koalaman/shellcheck:v0.12.0@sha256:58f379f5dc85dd049c9795f66706745f7cf9c8638f5149f4a5b87c0d42de4149 /bin/shellcheck /usr/local/bin/shellcheck

@@ -24,7 +24,7 @@ final class Text {
 	 * nothing, so a search needle keeps its internal spacing.
 	 */
 	public static function fold(string $value): string {
-		$decomposed = \Normalizer::normalize($value, \Normalizer::FORM_D);
+		$decomposed = \Normalizer::normalize($value,\Normalizer::FORM_D);
 		$stripped = preg_replace('/\p{Mn}/u', '', $decomposed === false ? $value : $decomposed);
 
 		return trim((string)preg_replace('/\s+/', ' ', mb_strtolower((string)$stripped)));
