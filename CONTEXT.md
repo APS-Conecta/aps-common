@@ -78,9 +78,8 @@ The distribution is the `vendor/aps/common/src` subtree committed inside each
 consuming app — plus `src/aps/` for the JS half — because release tarballs
 are `git archive` of the tracked tree, so what ships must be tracked. The
 decision and its consequences are ADR-0001's.
-_Avoid_: vendored dependency, install (the gestion vocabulary reserves
-"vendored" for someone else's tarball; nothing here is installed — it is
-committed)
+_Avoid_: vendored dependency, install ("vendored" means someone else's
+tarball; nothing here is installed — it is committed)
 
 **`aps-sync` / `aps-drift`**:
 Each consuming app's Makefile pair. `aps-sync` copies the package in (`src/`

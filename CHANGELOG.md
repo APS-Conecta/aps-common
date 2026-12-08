@@ -29,5 +29,8 @@ Versioning: [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
 - The README and `CONTEXT.md` name the six apps that copy the package and the
   five whose CI runs `aps-drift` (#11).
+- `CONTEXT.md`'s **Committed subtree** entry states its reason without the
+  deleted `gestion` repository, and ADR-0001 carries a dated amendment that
+  names the suite repository (#19).
 
 ### Removed
