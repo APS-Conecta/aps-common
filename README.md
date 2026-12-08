@@ -1,40 +1,75 @@
 # aps-common
 
-Reglas de texto compartidas por las aplicaciones propias de APS Conecta, enunciadas una sola vez: el dialecto CSV (`Csv`), la familia de plegado y slugs (`Text` y su mitad JS en `js/`), la postura de rechazo (`Refusal`/`Refuses`) y la única forma del error en el cliente (`js/api.js`).
+Reglas de texto compartidas por las aplicaciones propias de APS Conecta: dialecto CSV, familia fold/slug, postura de rechazo y forma del error de cliente (PHP + JS).
 
-## Qué es
+[![Estado de CI](https://github.com/APS-Conecta/aps-common/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/APS-Conecta/aps-common/actions/workflows/ci.yml)
+[![Licencia AGPL-3.0-or-later](https://img.shields.io/badge/licencia-AGPL--3.0--or--later-blue)](LICENSE)
 
-Una biblioteca de Composer, no una aplicación: no tiene `appinfo`, rutas ni base de datos, y no depende de ninguna clase OCP salvo un trait deliberadamente ligado a OCP, que la batería de pruebas del propio paquete nunca carga. Todo lo que las aplicaciones copian es idéntico byte a byte por doctrina: código que dos aplicaciones, de otro modo, copiarían y adaptarían hasta que las copias divergieran.
+## Qué hace
 
-Una regla pertenece aquí cuando dos o más aplicaciones deben coincidir en su comportamiento y una divergencia rompe en silencio búsquedas o viajes de ida y vuelta: el dialecto CSV de es-CL, el plegado de acentos, los slugs, la neutralización de fórmulas y la forma del mensaje de error. Las formas propias de cada aplicación no se mueven: la exportación con pérdida de territorio y la planilla de ida y vuelta de farmacia son distintas a propósito.
+- Fija el dialecto CSV de es-CL en `src/Csv.php`: la marca de orden de bytes de las exportaciones (`Csv::BOM`), la lectura como Windows-1252 de lo que no es UTF-8 válido, el separador `;` o `,` según cuál aparece más en la primera línea y el apóstrofo inicial en la celda que empieza con `=`, `+`, `-`, `@`, tabulación o retorno de carro.
+- Pliega el texto para compararlo, sin marcas diacríticas y en minúsculas (`Text::fold()` en PHP y `fold` en `js/filters.js`), y deriva de una etiqueta su slug: las letras y los dígitos del plegado, un `_` por cada tramo de otros caracteres y 64 caracteres como máximo (`Text::slugFor()`). `js/fold-corpus.json` fija las mismas respuestas para ambas mitades.
+- Define la postura de rechazo: `Refusal`, la interfaz que marca una excepción como rechazo, y `Refuses`, el trait que mezclan los controladores de las aplicaciones, que responde 422 con el mensaje de la excepción, para que la persona sepa qué corregir, y 404 cuando el registro no existe.
+- Da al cliente una sola forma del error en `js/api.js`: `messageFrom` devuelve la frase del servidor o un texto de respaldo, y `loggers` escribe en la consola una etiqueta, el mensaje y el estado HTTP, nunca el objeto del error.
+- Es una biblioteca de Composer, no una aplicación: no tiene `appinfo`, rutas ni base de datos, solo el trait `Refuses` depende de clases OCP y la batería de pruebas del paquete no lo carga.
 
-## Documentación
+## Estructura
 
-La explicación completa —las cuatro superficies, el contrato de rechazo, la distribución y el cerco— vive en el sitio de documentación, en [aps-common](https://aps-conecta.github.io/documentation/desarrollo/aps-common.html). Dentro de este repositorio quedan solo los documentos que viajan con el código:
+```text
+.githooks/              hook local que bloquea archivos secretos en un commit
+.github/                flujo de CI con las pruebas de PHP y de JavaScript
+docs/                   decisión de la distribución (ADR) y guías para agentes, en inglés
+js/                     mitad JavaScript: plegado, forma del error y corpus de conformidad
+src/                    mitad PHP: Csv, Text, Refusal y Refuses
+stub/                   clase vacía OC\Hooks\Emitter que las aplicaciones copian a sus pruebas
+tests/                  pruebas de PHPUnit de la mitad PHP
+AGENTS.md               reglas del repositorio para agentes de IA, en inglés
+CHANGELOG.md            registro de cambios, en inglés
+CONTEXT.md              vocabulario del dominio, en inglés
+Dockerfile.test         imagen de PHP 8.1 en la que corren las pruebas y el estilo de PHP y de shell
+Makefile                objetivos test, style y format
+composer.json           paquete aps/common, su piso de PHP y su autocargador PSR-4
+package.json            ESLint con la configuración de Nextcloud
+```
 
-- [`CONTEXT.md`](CONTEXT.md): el vocabulario (las cuatro superficies y los términos de la doctrina), en inglés.
-- [`docs/adr/0001-committed-subtree-is-the-distribution.md`](docs/adr/0001-committed-subtree-is-the-distribution.md): por qué el subárbol versionado, y no una publicación, es la distribución.
-- [`src/`](src/) y [`js/`](js/): la API pública. El código fuente es la API; las firmas no se repiten en ningún documento.
-- [`CHANGELOG.md`](CHANGELOG.md): qué cambió y cuándo.
+## Requisitos
 
-Los números de ADR son direcciones: una decisión nunca se elimina, y la que la reemplaza la enlaza hacia adelante.
-
-## Estado
-
-Estable, y copiado por seis aplicaciones propias con su objetivo `aps-sync`: `recursos-humanos`, `estadistica`, `totem`, `territorio` y `farmacia` copian las cuatro superficies en sus subárboles versionados, y `epidemiologia` copia solo la mitad JS (`src/aps/`). Lo que hay aquí está terminado y verificado; nada es especulativo. Es la primera dependencia de Composer en tiempo de ejecución de la organización, y se distribuye por subárbol versionado, no por una publicación en Packagist.
-
-Un cambio incompatible tiene exactamente ese alcance: las compuertas `aps-drift` de recursos-humanos, estadistica, totem, territorio y farmacia se ponen en rojo hasta que cada una vuelve a sincronizar y confirma (la integración continua de epidemiologia no tiene paso de deriva). Ese es el cerco: el paquete no puede avanzar sin que avancen sus consumidores.
+- PHP 8.1 o posterior: el `require` de `composer.json`, que además fija `config.platform.php` en 8.1 porque territorio lo fija ahí.
+- Para desarrollar: Git, GNU Make, Docker, y Node.js 22 con npm, la versión que usa `.github/workflows/ci.yml`. PHPUnit, PHP-CS-Fixer y ShellCheck corren en la imagen de `Dockerfile.test`, `php:8.1-cli` con las extensiones `intl` y `zip`; `composer.lock` y `package-lock.json` fijan las versiones de las herramientas de desarrollo.
 
 ## Inicio rápido de desarrollo
 
-1. Clonar el repositorio como hermano de las copias de trabajo de las aplicaciones: sus objetivos de sincronización resuelven el paquete en `../aps-common`.
-2. Preparar en el anfitrión las dependencias de desarrollo de JS con `npm ci`, y verificar la batería propia en verde con el objetivo `test` del Makefile: empieza por el objetivo `style` (paso 3), que ejecuta ESLint en el anfitrión, y lo demás corre en un contenedor PHP básico, igual que las aplicaciones; no requiere Nextcloud. La mitad JS se prueba en el trabajo «JS tests» de [`.github/workflows/ci.yml`](https://github.com/APS-Conecta/aps-common/blob/main/.github/workflows/ci.yml); su corpus de conformidad lo comparten las baterías vitest de las aplicaciones. La integración continua ejecuta ambos trabajos en cada pull request.
-3. El objetivo `style` revisa el estilo de cada lenguaje con su herramienta estándar (regla 13 de [«Estándares de código»](https://aps-conecta.github.io/documentation/desarrollo/estandares-de-codigo.html)): ESLint con la configuración de Nextcloud, en el anfitrión; PHP-CS-Fixer con el estándar de código de Nextcloud y ShellCheck, en el contenedor. El objetivo `format` escribe lo que esas herramientas corrigen.
+1. Clonar el repositorio en la misma carpeta que las aplicaciones que lo copian, que lo buscan en `../aps-common`: `git clone https://github.com/APS-Conecta/aps-common.git`.
+2. Entrar en el clon y activar el hook que bloquea archivos secretos: `cd aps-common && git config core.hooksPath .githooks`.
+3. Instalar las dependencias de JavaScript que usa ESLint: `npm ci`.
+4. Revisar el estilo de código de JavaScript, PHP y shell, y ejecutar las pruebas de PHP en el contenedor, sin Nextcloud: `make test`.
+5. Ejecutar las pruebas de conformidad de la mitad JavaScript: `node --test js/*.test.js`.
+6. Aplicar las correcciones de estilo que las herramientas hacen solas: `make format`.
 
-Para consumirlo desde una aplicación: un repositorio de tipo ruta de Composer que apunte a la copia hermana, un `require` de `aps/common`, y el subárbol `vendor/aps/common/src` confirmado en la aplicación (justificación en el [ADR 0001](https://github.com/APS-Conecta/aps-common/blob/main/docs/adr/0001-committed-subtree-is-the-distribution.md)). `vendor/autoload.php` no se confirma: el `Application.php` de cada aplicación registra un pequeño cargador PSR-4 para `APS\Common\`. El piso es PHP `^8.1`, porque territorio fija `config.platform.php 8.1` y un piso mayor haría el paquete no instalable allí.
+## Publicación de versiones
 
-Tras editar el paquete, ejecutar el objetivo `aps-sync` de cada aplicación (copia `src/` a `vendor/aps/common/src/`, el stub a `tests/stubs/` y `js/` a `src/aps/`) y luego su objetivo `aps-drift`, que prueba que el subárbol confirmado es igual al paquete.
+aps-common no publica versiones en Packagist ni crea etiquetas: la distribución es el subárbol versionado dentro de cada aplicación que lo consume ([ADR 0001](docs/adr/0001-committed-subtree-is-the-distribution.md)). Una aplicación que copia la mitad PHP declara un repositorio de Composer de tipo `path` que apunta a `../aps-common`, un `require` de `aps/common` y un cargador PSR-4 para `APS\Common\` en su `Application.php`, y versiona `vendor/aps/common/src`, pero no `vendor/autoload.php`. Toda aplicación que lo consume versiona la mitad JavaScript en `src/aps/`.
+
+Un cambio llega a las aplicaciones así:
+
+1. Fusionar el cambio en `main` por pull request.
+2. En el clon de cada aplicación que lo consume, actualizar el clon hermano y copiar el paquete:
+
+   ```bash
+   git -C ../aps-common pull
+   make aps-sync
+   ```
+
+3. Versionar en un commit los archivos que `git status --short` lista y comprobar que la copia versionada es igual al paquete: `make aps-drift`.
+4. Fusionar el cambio de la aplicación por pull request.
+
+Entre los pasos 1 y 4, cualquier cambio en los archivos que copia `aps-sync` deja en rojo la compuerta `aps-drift` de la CI de recursos-humanos, estadistica, totem, territorio y farmacia, que clona `main` de aps-common. epidemiologia copia solo la mitad JavaScript y su CI no ejecuta `aps-drift`.
+
+## Documentación
+
+- [Referencia para desarrollo](https://aps-conecta.github.io/documentation/desarrollo/aps-common.html): las cuatro superficies, el contrato de rechazo, la distribución y el cerco de los consumidores.
+- [Desarrollo de aplicaciones](https://aps-conecta.github.io/documentation/desarrollo/desarrollo-de-aplicaciones.html): cómo se arma una aplicación propia, con aps-common entre sus piezas.
 
 ## Licencia
 
-AGPL-3.0-or-later (ADR-0010 de gestion): la obligación viene de lo que enlazan las aplicaciones, no de una elección de este paquete. No tiene dependencias de ejecución más allá de PHP ^8.1, así que no hay avisos de terceros que atribuir; los avisos y licencias de la organización viven en [Aviso y licencias](https://aps-conecta.github.io/documentation/aviso.html).
+AGPL-3.0-or-later ([`LICENSE`](LICENSE)); los avisos de la organización están en el [aviso legal](https://aps-conecta.github.io/documentation/aviso.html). El paquete no tiene dependencias de ejecución más allá de PHP, así que no hay avisos de terceros que atribuir.
