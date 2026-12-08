@@ -12,7 +12,7 @@ use RuntimeException;
  *  for the apps' autoloaders (see that file's docblock). */
 final class RefusalTest extends TestCase {
 	public function testAnExceptionCanMarkItselfARefusal(): void {
-		$refusal = new class ('no') extends RuntimeException implements Refusal {};
+		$refusal = new class('no') extends RuntimeException implements Refusal {};
 
 		self::assertInstanceOf(Refusal::class, $refusal);
 		self::assertSame('no', $refusal->getMessage());
