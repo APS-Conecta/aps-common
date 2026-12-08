@@ -1,6 +1,6 @@
-import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import test from 'node:test'
 import { fold, textMatches } from './filters.js'
 
 const corpus = JSON.parse(readFileSync(new URL('./fold-corpus.json', import.meta.url)))

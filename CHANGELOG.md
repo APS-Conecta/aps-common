@@ -16,6 +16,10 @@ Versioning: [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- The Makefile's `test` target starts with its `style` target: Nextcloud's
+  coding standard through php-cs-fixer, Nextcloud's ESLint config and
+  ShellCheck (rule 13 of «Estándares de código»); the code takes their
+  format once (#12).
 - The README is now in Spanish with the five-section contract (Qué es,
   Documentación, Estado, Inicio rápido de desarrollo, Licencia).
 - The README cites ADR-0001 for the committed-subtree rationale instead
