@@ -15,6 +15,12 @@ packagist publish, would make every app install depend on a service and a
 version resolution the org does not operate. gestion's provisioning pins each
 app's copy (see each gestion `provisioning/apps/<app>/VENDOR`).
 
+**Amended 2026-12-08 (#19): the suite repository.** The `APS-Conecta/gestion`
+repository is deleted, and with it the `VENDOR` files the sentence above
+cites: that sentence is history. The suite repository is
+`APS-Conecta/gestion-aio` (APS-Conecta/documentation@f956139
+`desarrollo/gestion-aio.md:5`).
+
 ## Decision
 
 There is no packagist publish. Each app declares a composer path repository
