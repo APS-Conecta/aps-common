@@ -5,7 +5,7 @@ set -euo pipefail
 
 # 1) Hard block: never commit these, whatever .gitignore says.
 staged="$(git diff --cached --name-only)"
-blocked="$(printf '%s\n' $staged | grep -E '(^|/)(\.env(\..+)?|CREDENTIALS\.local\.md)$|\.(pem|key|p12)$|(^|/)id_rsa' | grep -v -E '(^|/)\.env\.example$' || true)"
+blocked="$(printf '%s\n' "$staged" | grep -E '(^|/)(\.env(\..+)?|CREDENTIALS\.local\.md)$|\.(pem|key|p12)$|(^|/)id_rsa' | grep -v -E '(^|/)\.env\.example$' || true)"
 if [ -n "$blocked" ]; then
   echo "pre-commit: refusing to commit secret/ignored file(s):" >&2
   printf '  %s\n' $blocked >&2
