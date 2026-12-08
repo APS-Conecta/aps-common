@@ -8,7 +8,7 @@ Reglas de texto compartidas por las aplicaciones propias de APS Conecta: dialect
 ## Qué hace
 
 - Fija el dialecto CSV de es-CL en `src/Csv.php`: la marca de orden de bytes de las exportaciones (`Csv::BOM`), la lectura como Windows-1252 de lo que no es UTF-8 válido, el separador `;` o `,` según cuál aparece más en la primera línea y el apóstrofo inicial en la celda que empieza con `=`, `+`, `-`, `@`, tabulación o retorno de carro.
-- Pliega el texto para compararlo, sin marcas diacríticas y en minúsculas (`Text::fold()` en PHP y `fold` en `js/filters.js`), y deriva de una etiqueta su slug: las letras y los dígitos del plegado, un `_` por cada tramo de otros caracteres y 64 caracteres como máximo (`Text::slugFor()`). `js/fold-corpus.json` fija las mismas respuestas para ambas mitades.
+- Pliega el texto para compararlo, sin marcas diacríticas y en minúsculas (`Text::fold()` en PHP y `fold` en `js/filters.js`), y deriva de una etiqueta su slug: las letras de la `a` a la `z` y los dígitos del `0` al `9` del plegado, un `_` por cada tramo de otros caracteres entre ellos y 64 caracteres como máximo (`Text::slugFor()`). `js/fold-corpus.json` fija las mismas respuestas para ambas mitades.
 - Define la postura de rechazo: `Refusal`, la interfaz que marca una excepción como rechazo, y `Refuses`, el trait que mezclan los controladores de las aplicaciones, que responde 422 con el mensaje de la excepción, para que la persona sepa qué corregir, y 404 cuando el registro no existe.
 - Da al cliente una sola forma del error en `js/api.js`: `messageFrom` devuelve la frase del servidor o un texto de respaldo, y `loggers` escribe en la consola una etiqueta, el mensaje y el estado HTTP, nunca el objeto del error.
 - Es una biblioteca de Composer, no una aplicación: no tiene `appinfo`, rutas ni base de datos, solo el trait `Refuses` depende de clases OCP y la batería de pruebas del paquete no lo carga.
@@ -21,7 +21,7 @@ Reglas de texto compartidas por las aplicaciones propias de APS Conecta: dialect
 docs/                   decisión de la distribución (ADR) y guías para agentes, en inglés
 js/                     mitad JavaScript: plegado, forma del error y corpus de conformidad
 src/                    mitad PHP: Csv, Text, Refusal y Refuses
-stub/                   clase vacía OC\Hooks\Emitter que las aplicaciones copian a sus pruebas
+stub/                   interfaz vacía OC\Hooks\Emitter que las aplicaciones copian a sus pruebas
 tests/                  pruebas de PHPUnit de la mitad PHP
 AGENTS.md               reglas del repositorio para agentes de IA, en inglés
 CHANGELOG.md            registro de cambios, en inglés
