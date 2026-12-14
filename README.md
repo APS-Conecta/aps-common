@@ -17,7 +17,7 @@ Reglas de texto compartidas por las aplicaciones propias de APS Conecta: dialect
 
 ```text
 .githooks/              hook local que bloquea archivos secretos en un commit
-.github/                flujo de CI con las pruebas de PHP y de JavaScript
+.github/                flujos de CI: las pruebas de PHP y de JavaScript, y la comprobación de las reglas de agentes
 docs/                   decisión de la distribución (ADR) y guías para agentes, en inglés
 js/                     mitad JavaScript: plegado, forma del error y corpus de conformidad
 src/                    mitad PHP: Csv, Text, Refusal y Refuses

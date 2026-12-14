@@ -24,6 +24,10 @@ Versioning: [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
   Documentación, Estado, Inicio rápido de desarrollo, Licencia).
 - The README cites ADR-0001 for the committed-subtree rationale instead
   of restating it.
+- `AGENTS.md` opens with the org's shared agent rules block, rendered from
+  APS-Conecta/.github with `docs/agents/` and the `aps-agent-rules.yml`
+  caller of the rules check; its "This repo" section keeps the gate and the
+  code style (#22).
 
 ### Fixed
 
