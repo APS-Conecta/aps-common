@@ -31,6 +31,13 @@ Versioning: [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- The JS `fold` drops the combining marks (`\p{Mn}`) the PHP `Text::fold` drops, not
+  every diacritic (`\p{Diacritic}`): the halves disagreed on spacing marks such as `´`
+  and `·`, which only the JS half dropped, and on combining marks that are not
+  diacritics such as U+0363, which only the PHP half dropped, so a consumer's
+  `?search=` and an app's own search could answer differently for the same word
+  (APS-Conecta/farmacia#82). `js/fold-corpus.json` pins one entry of each class, so
+  the halves cannot drift apart again unnoticed.
 - The README and `CONTEXT.md` name the six apps that copy the package and the
   five whose CI runs `aps-drift` (#11).
 - `CONTEXT.md`'s **Committed subtree** entry states its reason without the
