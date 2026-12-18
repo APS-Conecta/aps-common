@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 APS Conecta
+// SPDX-License-Identifier: AGPL-3.0-or-later
 /**
  * The month half of the dates the apps share: one table of Spanish month
  * names and the one way a 'YYYY-MM' month becomes the text a person reads.
