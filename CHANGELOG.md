@@ -9,6 +9,9 @@ Versioning: [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- `js/dates.js` — `MONTHS` and `monthName`: a `'YYYY-MM'` month as the
+  person reads it, «julio de 2026», Spanish whatever the locale; anything
+  that is not a month is `''` (#1).
 - `CONTEXT.md` — the vocabulary glossary: the four behavioral surfaces and
   the distribution doctrine's terms.
 - `docs/adr/0001-committed-subtree-is-the-distribution.md` — the committed
