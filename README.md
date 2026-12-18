@@ -1,6 +1,6 @@
 # aps-common
 
-Reglas de texto compartidas por las aplicaciones propias de APS Conecta: dialecto CSV, familia fold/slug, postura de rechazo, forma del error de cliente y nombre del mes (PHP + JS).
+Reglas de texto compartidas por las aplicaciones propias de APS Conecta: dialecto CSV, familia fold/slug, orden de los textos en español, postura de rechazo, forma del error de cliente y nombre del mes (PHP + JS).
 
 [![Estado de CI](https://github.com/APS-Conecta/aps-common/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/APS-Conecta/aps-common/actions/workflows/ci.yml)
 [![Licencia AGPL-3.0-or-later](https://img.shields.io/badge/licencia-AGPL--3.0--or--later-blue)](LICENSE)
@@ -9,6 +9,7 @@ Reglas de texto compartidas por las aplicaciones propias de APS Conecta: dialect
 
 - Fija el dialecto CSV de es-CL en `src/Csv.php`: la marca de orden de bytes de las exportaciones (`Csv::BOM`), la lectura como Windows-1252 de lo que no es UTF-8 válido, el separador `;` o `,` según cuál aparece más en la primera línea y el apóstrofo inicial en la celda que empieza con `=`, `+`, `-`, `@`, tabulación o retorno de carro.
 - Pliega el texto para compararlo, sin marcas combinantes y en minúsculas (`Text::fold()` en PHP y `fold` en `js/filters.js`), y deriva de una etiqueta su slug: las letras de la `a` a la `z` y los dígitos del `0` al `9` del plegado, un `_` por cada tramo de otros caracteres entre ellos y 64 caracteres como máximo (`Text::slugFor()`). `js/fold-corpus.json` fija las mismas respuestas para ambas mitades.
+- Ordena los textos como los lee una persona en español: `compareText` en `js/filters.js` compara dos textos — «Ñuñoa» después de «Norte», «Sector 2» antes de «Sector 10» — tratando como iguales los acentos y las mayúsculas, como `fold`, pero con la «ñ» como letra propia: «nunoa» queda antes de «Ñuñoa» aunque `fold` los iguale; un solo collator construido al cargar el módulo, nunca uno por comparación.
 - Define la postura de rechazo: `Refusal`, la interfaz que marca una excepción como rechazo, y `Refuses`, el trait que mezclan los controladores de las aplicaciones, que responde 422 con el mensaje de la excepción, para que la persona sepa qué corregir, y 404 cuando el registro no existe.
 - Da al cliente una sola forma del error en `js/api.js`: `messageFrom` devuelve la frase del servidor o un texto de respaldo, y `loggers` escribe en la consola una etiqueta, el mensaje y el estado HTTP, nunca el objeto del error.
 - Nombra el mes que la persona lee en `js/dates.js`: `monthName` convierte un mes `'YYYY-MM'` en «julio de 2026», en español sea cual sea la configuración regional de la sesión, y en `''` cuando el valor no es un mes; `MONTHS` es la tabla de los doce nombres.
@@ -20,7 +21,7 @@ Reglas de texto compartidas por las aplicaciones propias de APS Conecta: dialect
 .githooks/              hook local que bloquea archivos secretos en un commit
 .github/                flujos de CI: las pruebas de PHP y de JavaScript, y la comprobación de las reglas de agentes
 docs/                   decisión de la distribución (ADR) y guías para agentes, en inglés
-js/                     mitad JavaScript: plegado, forma del error, nombres de mes y corpus de conformidad
+js/                     mitad JavaScript: plegado, orden de los textos, forma del error, nombres de mes y corpus de conformidad
 src/                    mitad PHP: Csv, Text, Refusal y Refuses
 stub/                   interfaz vacía OC\Hooks\Emitter que las aplicaciones copian a sus pruebas
 tests/                  pruebas de PHPUnit de la mitad PHP
