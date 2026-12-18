@@ -9,6 +9,10 @@ Versioning: [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- `js/filters.js` — `compareText`: two texts in the order a Spanish
+  reader expects, «Ñuñoa» after «Norte» and "Sector 2" before "Sector
+  10"; accents and case tie as `fold` ties them, except that «ñ» stays
+  its own letter. One collator built at module load (#3).
 - `js/dates.js` — `MONTHS` and `monthName`: a `'YYYY-MM'` month as the
   person reads it, «julio de 2026», Spanish whatever the locale; anything
   that is not a month is `''` (#1).
