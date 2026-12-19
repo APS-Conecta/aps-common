@@ -9,6 +9,9 @@ Versioning: [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- `src/RefusesOcs.php` — `RefusesOcs`: `refuse` alone, the 422 with its
+  `{message}` body inside the OCS envelope, for an app's OCSController;
+  OCP-bound like `Refuses`, so the package's own suite never loads it (#7).
 - `js/filters.js` — `compareText`: two texts in the order a Spanish
   reader expects, «Ñuñoa» after «Norte» and "Sector 2" before "Sector
   10"; accents and case tie as `fold` ties them, except that «ñ» stays
