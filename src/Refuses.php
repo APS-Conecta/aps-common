@@ -25,8 +25,8 @@ use OCP\AppFramework\Http\JSONResponse;
  * Category, Abastece. Outside: territorio's and farmacia's Page, because a
  * page render has nothing to refuse, and farmacia's Export, which has
  * nothing to refuse either: an empty arsenal is a headings-only planilla,
- * not an error; farmacia's ApiController keeps its own envelope-shaped
- * refuse, for the reason its docblock gives. Per-method catches stay where
+ * not an error; farmacia's ApiController answers in the OCS envelope, whose
+ * 422 is RefusesOcs's. Per-method catches stay where
  * a controller deliberately narrows: territorio's ExportController keeps
  * its InvalidFeatureException for the response type and catches
  * ServerFaultException for the 500 split (L1-08).

@@ -44,12 +44,12 @@ uniqueness is the consumer's constraint, not the slug's)
 **Refusal**:
 The org's one refusal posture: a submission understood and refused is a 422
 whose message names what to fix, and a record nobody has is a 404 — never a
-silent 200, never a 500 the person reading the screen cannot see. Two files
+silent 200, never a 500 the person reading the screen cannot see. Three files
 at two testability tiers: `src/Refusal.php`, the marker interface every
 Invalid\*Exception implements — bare PHP, so the package's own suite loads it
-in milliseconds; and `src/Refuses.php`, the OCP-bound trait the apps'
-controllers mix in, never loaded here — the one documented exception to the
-no-OCP rule.
+in milliseconds; and the OCP-bound traits the apps' controllers mix in, never
+loaded here — `src/Refuses.php`, and `src/RefusesOcs.php`, its `refuse` alone
+inside the OCS envelope — the one documented exception to the no-OCP rule.
 _Avoid_: validation error (validation happens before; a refusal is the
 understood-and-rejected answer, and the word names a posture, not a class)
 
