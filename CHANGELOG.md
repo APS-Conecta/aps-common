@@ -9,6 +9,12 @@ Versioning: [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- `src/XlsxReader.php` and `src/XlsxWriter.php` — recursos-humanos's Excel
+  reader and writer, trimmed to rows of cells: the first sheet of a
+  Workbook read as `Csv::rows` gives rows, and rows written as a Workbook
+  with text cells. `InvalidXlsxException`, a `Refusal`, turns away a file
+  that is not a Workbook, inflates past 20 MB or passes a million cells.
+  The package requires `ext-dom`, `ext-xmlreader` and `ext-zip` (#40).
 - `src/RefusesOcs.php` — `RefusesOcs`: `refuse` alone, the 422 with its
   `{message}` body inside the OCS envelope, for an app's OCSController;
   OCP-bound like `Refuses`, so the package's own suite never loads it (#7).

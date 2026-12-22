@@ -1,6 +1,6 @@
 # aps-common
 
-Reglas de texto compartidas por las aplicaciones propias de APS Conecta: dialecto CSV, familia fold/slug, orden de los textos en español, postura de rechazo, forma del error de cliente y nombre del mes (PHP + JS).
+Reglas de texto compartidas por las aplicaciones propias de APS Conecta: dialecto CSV, planillas Excel, familia fold/slug, orden de los textos en español, postura de rechazo, forma del error de cliente y nombre del mes (PHP + JS).
 
 [![Estado de CI](https://github.com/APS-Conecta/aps-common/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/APS-Conecta/aps-common/actions/workflows/ci.yml)
 [![Licencia AGPL-3.0-or-later](https://img.shields.io/badge/licencia-AGPL--3.0--or--later-blue)](LICENSE)
@@ -8,6 +8,7 @@ Reglas de texto compartidas por las aplicaciones propias de APS Conecta: dialect
 ## Qué hace
 
 - Fija el dialecto CSV de es-CL en `src/Csv.php`: la marca de orden de bytes de las exportaciones (`Csv::BOM`), la lectura como Windows-1252 de lo que no es UTF-8 válido, el separador `;` o `,` según cuál aparece más en la primera línea y el apóstrofo inicial en la celda que empieza con `=`, `+`, `-`, `@`, tabulación o retorno de carro.
+- Lee la primera hoja de una planilla Excel (`.xlsx`) como filas de celdas y escribe filas de celdas como planilla (`XlsxReader::rows()` y `XlsxWriter::write()`), con las extensiones `zip`, `dom` y `xmlreader` de PHP y sin biblioteca de hojas de cálculo. Cada celda se escribe como texto. `XlsxReader` rechaza con una frase (`InvalidXlsxException`) el archivo que no es una planilla, el que descomprimido pasa de 20 MB y el que pasa de un millón de celdas.
 - Pliega el texto para compararlo, sin marcas combinantes y en minúsculas (`Text::fold()` en PHP y `fold` en `js/filters.js`), y deriva de una etiqueta su slug: las letras de la `a` a la `z` y los dígitos del `0` al `9` del plegado, un `_` por cada tramo de otros caracteres entre ellos y 64 caracteres como máximo (`Text::slugFor()`). `js/fold-corpus.json` fija las mismas respuestas para ambas mitades.
 - Ordena los textos como los lee una persona en español: `compareText` en `js/filters.js` compara dos textos — «Ñuñoa» después de «Norte», «Sector 2» antes de «Sector 10» — tratando como iguales los acentos y las mayúsculas, como `fold`, pero con la «ñ» como letra propia: «nunoa» queda antes de «Ñuñoa» aunque `fold` los iguale; un solo collator construido al cargar el módulo, nunca uno por comparación.
 - Define la postura de rechazo: `Refusal`, la interfaz que marca una excepción como rechazo; `Refuses`, el trait que mezclan los controladores de las aplicaciones, que responde 422 con el mensaje de la excepción, para que la persona sepa qué corregir, y 404 cuando el registro no existe; y `RefusesOcs`, el mismo 422 dentro del sobre OCS, para los controladores OCS.
@@ -22,7 +23,7 @@ Reglas de texto compartidas por las aplicaciones propias de APS Conecta: dialect
 .github/                flujos de CI: las pruebas de PHP y de JavaScript, y la comprobación de las reglas de agentes
 docs/                   decisión de la distribución (ADR) y guías para agentes, en inglés
 js/                     mitad JavaScript: plegado, orden de los textos, forma del error, nombres de mes y corpus de conformidad
-src/                    mitad PHP: Csv, Text, Refusal, Refuses y RefusesOcs
+src/                    mitad PHP: Csv, Text, XlsxReader, XlsxWriter, InvalidXlsxException, Refusal, Refuses y RefusesOcs
 stub/                   interfaz vacía OC\Hooks\Emitter que las aplicaciones copian a sus pruebas
 tests/                  pruebas de PHPUnit de la mitad PHP
 AGENTS.md               reglas del repositorio para agentes de IA, en inglés
@@ -36,7 +37,7 @@ package.json            ESLint con la configuración de Nextcloud
 
 ## Requisitos
 
-- PHP 8.1 o posterior: el `require` de `composer.json`, que además fija `config.platform.php` en 8.1 porque territorio lo fija ahí.
+- PHP 8.1 o posterior con las extensiones `dom`, `xmlreader` y `zip`: el `require` de `composer.json`, que además fija `config.platform.php` en 8.1 porque territorio lo fija ahí.
 - Para desarrollar: Git, GNU Make, Docker, y Node.js 22 con npm, la versión que usa `.github/workflows/ci.yml`. PHPUnit, PHP-CS-Fixer y ShellCheck corren en la imagen de `Dockerfile.test`, `php:8.1-cli` con las extensiones `intl` y `zip`; `composer.lock` y `package-lock.json` fijan las versiones de las herramientas de desarrollo.
 
 ## Inicio rápido de desarrollo
@@ -74,4 +75,4 @@ Entre los pasos 1 y 4, cualquier cambio en los archivos que copia `aps-sync` dej
 
 ## Licencia
 
-AGPL-3.0-or-later ([`LICENSE`](LICENSE)); los avisos de la organización están en el [aviso legal](https://aps-conecta.github.io/documentation/aviso.html). El paquete no tiene dependencias de ejecución más allá de PHP, así que no hay avisos de terceros que atribuir.
+AGPL-3.0-or-later ([`LICENSE`](LICENSE)); los avisos de la organización están en el [aviso legal](https://aps-conecta.github.io/documentation/aviso.html). El paquete no tiene dependencias de ejecución más allá de PHP y sus extensiones, así que no hay avisos de terceros que atribuir.

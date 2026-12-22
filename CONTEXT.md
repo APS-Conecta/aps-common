@@ -63,6 +63,15 @@ failed save must not put clinical data into devtools.
 _Avoid_: error handling, toast (the shape is what every catch reads, not a
 display policy)
 
+### Workbooks
+
+**Workbook**:
+An Excel file (.xlsx) as the apps exchange it: one sheet of rows of cells,
+the shape the CSV dialect reads (`src/XlsxReader.php`, `src/XlsxWriter.php`).
+Every cell is written as text; formulas, styles and number formats are not
+read.
+_Avoid_: document (here a Workbook holds rows of cells, nothing else)
+
 ### Doctrine
 
 **Byte-identical by doctrine**:
