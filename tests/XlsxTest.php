@@ -16,6 +16,7 @@ use ZipArchive;
 
 class XlsxTest extends TestCase {
 	private const MEGABYTES_20 = 20 * 1024 * 1024;
+	private const NOT_A_WORKBOOK = 'El archivo no es una planilla Excel (.xlsx).';
 
 	private string $path;
 
@@ -81,7 +82,7 @@ class XlsxTest extends TestCase {
 	public function testABrokenSheetIsRefused(string $sheetData): void {
 		$this->workbook($sheetData);
 
-		$this->assertRefused(XlsxReader::NOT_A_WORKBOOK);
+		$this->assertRefused(self::NOT_A_WORKBOOK);
 	}
 
 	/** @return iterable<string, array{array<string, string>}> */
@@ -101,7 +102,7 @@ class XlsxTest extends TestCase {
 	public function testABrokenPartIsRefused(array $parts): void {
 		$this->workbook('', $parts);
 
-		$this->assertRefused(XlsxReader::NOT_A_WORKBOOK);
+		$this->assertRefused(self::NOT_A_WORKBOOK);
 	}
 
 	public function testAnEmptyOrMissingSharedStringIsBlank(): void {
@@ -122,22 +123,30 @@ class XlsxTest extends TestCase {
 		self::assertSame([['1']], XlsxReader::rows($this->path));
 	}
 
-	public function testAnUnwritablePathThrows(): void {
-		$this->expectException(\RuntimeException::class);
+	/** @return iterable<string, array{string}> */
+	public static function unwritablePaths(): iterable {
+		yield 'under a regular file, refused on open' => ['/no'];
+		yield 'in a directory that does not exist, refused on close' => ['.d/no'];
+	}
 
-		XlsxWriter::write($this->path . '/no', [['a']]);
+	/** @dataProvider unwritablePaths */
+	public function testAnUnwritablePathThrows(string $suffix): void {
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('The Workbook could not be written.');
+
+		XlsxWriter::write($this->path . $suffix, [['a']]);
 	}
 
 	public function testAFileThatIsNotAWorkbookIsRefused(): void {
 		file_put_contents($this->path, "Código;Nombre\n007;x\n");
 
-		$this->assertRefused(XlsxReader::NOT_A_WORKBOOK);
+		$this->assertRefused(self::NOT_A_WORKBOOK);
 	}
 
 	public function testAZipThatIsNotAWorkbookIsRefused(): void {
 		$this->zip(['hola.txt' => 'hola']);
 
-		$this->assertRefused(XlsxReader::NOT_A_WORKBOOK);
+		$this->assertRefused(self::NOT_A_WORKBOOK);
 	}
 
 	public function testAWorkbookInflatingTo20MbIsRead(): void {
@@ -159,7 +168,7 @@ class XlsxTest extends TestCase {
 		$real = strlen("<worksheet><sheetData>$sheetData</sheetData></worksheet>");
 		file_put_contents($this->path, str_replace(pack('V', $real), pack('V', 100), (string)file_get_contents($this->path)));
 
-		$this->assertRefused(XlsxReader::NOT_A_WORKBOOK);
+		$this->assertRefused(self::NOT_A_WORKBOOK);
 	}
 
 	// A few bytes of references must not make millions of blank cells.

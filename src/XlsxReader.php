@@ -19,7 +19,7 @@ use ZipArchive;
  * formulas and number formats are not read. An error cell (#VALUE!, #REF!…) reads as blank.
  */
 final class XlsxReader {
-	public const NOT_A_WORKBOOK = 'El archivo no es una planilla Excel (.xlsx).';
+	private const NOT_A_WORKBOOK = 'El archivo no es una planilla Excel (.xlsx).';
 	private const TOO_BIG = 'La planilla es demasiado grande para leerla (más de 20 MB descomprimida).';
 	private const TOO_MANY_CELLS = 'La planilla es demasiado grande para leerla (más de un millón de celdas).';
 
