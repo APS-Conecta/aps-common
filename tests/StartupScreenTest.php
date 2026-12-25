@@ -43,11 +43,12 @@ class StartupScreenTest extends TestCase {
 	}
 
 	/** The browser is what proves the 20 s; this holds the CSS that makes it so. */
-	public function testTheFailureLineIsHiddenAndRevealedAfterTwentySecondsByCssAlone(): void {
+	public function testTheFailureLineIsHiddenUnderTheSpinnerAndRevealedAfterTwentySecondsByCssAlone(): void {
 		$page = self::page('Farmacia');
 
 		$css = $page->query('//style')->item(0)->textContent;
 		self::assertMatchesRegularExpression('/ p \{[^}]*visibility: hidden;[^}]*animation: (\S+) 0s 20s forwards;/', $css);
+		self::assertMatchesRegularExpression('/\.icon-loading \{ grid-row: 2; \}.* p \{ grid-row: 3;/s', $css);
 		self::assertMatchesRegularExpression('/@keyframes (\S+) \{\s*to \{ visibility: visible; \}/', $css);
 		self::assertSame(0, $page->query('//script|//noscript|//@onload|//@onerror')->length);
 	}
