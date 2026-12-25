@@ -5,6 +5,10 @@
   },
   "devDependencies": {
     "@nextcloud/eslint-config": "^9.0.1",
-    "eslint": "^10.16.0"
+    "@nextcloud/vue": "^9.15.0",
+    "@vue/test-utils": "^2.6.0",
+    "eslint": "^10.16.0",
+    "jsdom": "^31.3.0",
+    "vue": "^3.5.48"
   }
 }

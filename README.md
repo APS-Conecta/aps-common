@@ -14,7 +14,35 @@ Reglas de texto compartidas por las aplicaciones propias de APS Conecta: dialect
 - Define la postura de rechazo: `Refusal`, la interfaz que marca una excepción como rechazo; `Refuses`, el trait que mezclan los controladores de las aplicaciones, que responde 422 con el mensaje de la excepción, para que la persona sepa qué corregir, y 404 cuando el registro no existe; y `RefusesOcs`, el mismo 422 dentro del sobre OCS, para los controladores OCS.
 - Da al cliente una sola forma del error en `js/api.js`: `messageFrom` devuelve la frase del servidor o un texto de respaldo, y `loggers` escribe en la consola una etiqueta, el mensaje y el estado HTTP, nunca el objeto del error.
 - Nombra el mes que la persona lee en `js/dates.js`: `monthName` convierte un mes `'YYYY-MM'` en «julio de 2026», en español sea cual sea la configuración regional de la sesión, y en `''` cuando el valor no es un mes; `MONTHS` es la tabla de los doce nombres.
+- Muestra que una aplicación está cargando: `StartupScreen`, en PHP, es la pantalla de inicio, con el indicador de carga de Nextcloud centrado y, si la aplicación no parte en 20 segundos, una línea que lo dice; `Spinner`, en `js/spinner.js`, es el indicador de las esperas dentro de la aplicación y del botón ocupado. Más abajo está [cómo se usan](#pantalla-de-inicio-e-indicador-de-carga).
 - Es una biblioteca de Composer, no una aplicación: no tiene `appinfo`, rutas ni base de datos, solo los traits `Refuses` y `RefusesOcs` dependen de clases OCP y la batería de pruebas del paquete no los carga.
+
+## Pantalla de inicio e indicador de carga
+
+La pantalla de inicio va en la plantilla, dentro del punto de montaje, con el nombre de la aplicación que la persona ve. Vue la quita al partir:
+
+```php
+<div id="farmacia"><?php print_unescaped(\APS\Common\StartupScreen::html('Farmacia')); ?></div>
+```
+
+Una espera en una vista es el indicador solo. `label` es lo que dice el lector de pantalla; sin él dice «Cargando…»:
+
+```vue
+<Spinner v-if="loading" label="Cargando las calles…" />
+```
+
+Un botón ocupado queda deshabilitado, con el indicador como ícono y su texto de siempre:
+
+```vue
+<NcButton :disabled="saving" @click="save">
+	<template v-if="saving" #icon>
+		<Spinner in-button />
+	</template>
+	Guardar
+</NcButton>
+```
+
+`Spinner` se importa de `src/aps/spinner.js`: `import { Spinner } from './aps/spinner.js'`. Es JavaScript sin `.vue` y usa el `vue` y el `@nextcloud/vue` de la aplicación que lo copia.
 
 ## Estructura
 
@@ -22,8 +50,8 @@ Reglas de texto compartidas por las aplicaciones propias de APS Conecta: dialect
 .githooks/              hook local que bloquea archivos secretos en un commit
 .github/                flujos de CI: las pruebas de PHP y de JavaScript, y la comprobación de las reglas de agentes
 docs/                   decisión de la distribución (ADR) y guías para agentes, en inglés
-js/                     mitad JavaScript: plegado, orden de los textos, forma del error, nombres de mes y corpus de conformidad
-src/                    mitad PHP: Csv, Text, XlsxReader, XlsxWriter, InvalidXlsxException, Refusal, Refuses y RefusesOcs
+js/                     mitad JavaScript: plegado, orden de los textos, forma del error, nombres de mes, indicador de carga y corpus de conformidad
+src/                    mitad PHP: Csv, Text, XlsxReader, XlsxWriter, InvalidXlsxException, Refusal, Refuses, RefusesOcs y StartupScreen
 stub/                   interfaz vacía OC\Hooks\Emitter que las aplicaciones copian a sus pruebas
 tests/                  pruebas de PHPUnit de la mitad PHP
 AGENTS.md               reglas del repositorio para agentes de IA, en inglés
@@ -32,7 +60,7 @@ CONTEXT.md              vocabulario del dominio, en inglés
 Dockerfile.test         imagen de PHP 8.1 en la que corren las pruebas y el estilo de PHP y de shell
 Makefile                objetivos test, style y format
 composer.json           paquete aps/common, su piso de PHP y su autocargador PSR-4
-package.json            ESLint con la configuración de Nextcloud
+package.json            ESLint con la configuración de Nextcloud y lo que usa la prueba del indicador de carga
 ```
 
 ## Requisitos
@@ -44,9 +72,9 @@ package.json            ESLint con la configuración de Nextcloud
 
 1. Clonar el repositorio en la misma carpeta que las aplicaciones que lo copian, que lo buscan en `../aps-common`: `git clone https://github.com/APS-Conecta/aps-common.git`.
 2. Entrar en el clon y activar el hook que bloquea archivos secretos: `cd aps-common && git config core.hooksPath .githooks`.
-3. Instalar las dependencias de JavaScript que usa ESLint: `npm ci`.
+3. Instalar las dependencias de JavaScript que usan ESLint y las pruebas: `npm ci`.
 4. Revisar el estilo de código de JavaScript, PHP y shell, y ejecutar las pruebas de PHP en el contenedor, sin Nextcloud: `make test`.
-5. Ejecutar las pruebas de conformidad de la mitad JavaScript: `node --test js/*.test.js`.
+5. Ejecutar las pruebas de la mitad JavaScript: `node --test js/*.test.js`.
 6. Aplicar las correcciones de estilo que las herramientas hacen solas: `make format`.
 
 ## Publicación de versiones
@@ -66,7 +94,7 @@ Un cambio llega a las aplicaciones así:
 3. Versionar en un commit los archivos que `git status --short` lista y comprobar que la copia versionada es igual al paquete: `make aps-drift`.
 4. Fusionar el cambio de la aplicación por pull request.
 
-Entre los pasos 1 y 4, cualquier cambio en los archivos que copia `aps-sync` deja en rojo la compuerta `aps-drift` de la CI de recursos-humanos, estadistica, totem, territorio y farmacia, que clona `main` de aps-common. epidemiologia copia solo la mitad JavaScript y su CI no ejecuta `aps-drift`.
+Entre los pasos 1 y 4, cualquier cambio en los archivos que copia `aps-sync` deja en rojo la compuerta `aps-drift` de la CI de cada aplicación que la ejecuta, que clona `main` de aps-common. «Consumer fence», en [`CONTEXT.md`](CONTEXT.md), nombra las aplicaciones.
 
 ## Documentación
 
@@ -75,4 +103,4 @@ Entre los pasos 1 y 4, cualquier cambio en los archivos que copia `aps-sync` dej
 
 ## Licencia
 
-AGPL-3.0-or-later ([`LICENSE`](LICENSE)); los avisos de la organización están en el [aviso legal](https://aps-conecta.github.io/documentation/aviso.html). El paquete no tiene dependencias de ejecución más allá de PHP y sus extensiones, así que no hay avisos de terceros que atribuir.
+AGPL-3.0-or-later ([`LICENSE`](LICENSE)); los avisos de la organización están en el [aviso legal](https://aps-conecta.github.io/documentation/aviso.html). El paquete no trae dependencias de ejecución: usa PHP y sus extensiones y, en `js/spinner.js`, el `vue` y el `@nextcloud/vue` de la aplicación, así que no hay avisos de terceros que atribuir.

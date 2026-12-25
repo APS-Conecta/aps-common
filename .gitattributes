@@ -1,0 +1,3 @@
+# aps-common's own JS tests stay out of an app: composer copies the package into vendor/ and aps-sync takes js/, both
+# without the files marked here.
+*.test.js export-ignore

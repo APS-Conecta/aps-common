@@ -43,7 +43,9 @@ an address.
   estadistica's CI run the drift gate, so a breaking change here leaves their
   gates red until each re-syncs and commits.
 - epidemiologia consumes the JS half only and carries no drift gate — the
-  fence's one declared gap, known and accepted.
+  fence's one declared gap, known and accepted. **Amended 2026-12-25 (#44):**
+  APS-Conecta/.github#117 gives every consumer a drift gate, epidemiologia
+  included (CONTEXT.md, «Consumer fence»).
 - A copy inside an app can be edited locally in an emergency; the next
   `aps-sync` overwrites it and the drift gate says so. The subtree is a
   projection, not a fork.

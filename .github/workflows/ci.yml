@@ -2,7 +2,7 @@
 #
 # An app's `make aps-drift` proves its copy matches; only this job proves the package itself works.
 # PHP: the Makefile's `test` target, which starts with its `style` target (rule 13's code style). JS: the node:test
-# conformance file beside the code.
+# files beside the code.
 name: CI
 
 # `main` and pull requests, NOT every push — a feature-branch commit is checked by its PR.
@@ -45,7 +45,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      # node:test, no dependencies — the fold corpus the apps' vitest suites also read.
+      # spinner.test.js mounts the component on the devDependencies.
+      - run: npm ci
+      # node:test: the fold corpus the apps' vitest suites also read, and the mounted spinner.
       # A glob, not the directory: `node --test js/` reads `js` as one module and fails.
-      - name: Conformance tests
+      - name: Unit tests
         run: node --test js/*.test.js
