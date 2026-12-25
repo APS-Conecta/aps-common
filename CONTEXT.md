@@ -72,13 +72,32 @@ Every cell is written as text; formulas, styles and number formats are not
 read.
 _Avoid_: document (here a Workbook holds rows of cells, nothing else)
 
+### Loading
+
+**Startup screen**:
+What an app's mount point holds until its JavaScript starts
+(`src/StartupScreen.php`): core's spinner centred in the app area, a status
+«Cargando…» for screen readers, and the failure line, which names the app and
+which CSS alone reveals after 20 s, so it shows when the script is broken. Vue
+empties the mount point when the app starts, and no part of it is left.
+_Avoid_: splash screen, noscript notice (it covers a script that fails, not
+only one that is switched off)
+
+**Spinner**:
+The one drawing of a wait inside an app (`js/spinner.js` `Spinner`):
+NcLoadingIcon at 32 px with no text on screen, named «Cargando…» for screen
+readers unless the caller names the wait, and at 20 px as the icon of a busy
+button, which is disabled and keeps its plain label.
+_Avoid_: loader, progress (it says that something is under way, never how far)
+
 ### Doctrine
 
 **Byte-identical by doctrine**:
 What ships here is extracted verbatim from the apps — the same bytes the apps
 ran, not a re-inspired rewrite — because the copies it replaces had already
-begun to drift. The doctrine binds the
-extraction; the drift gates hold it.
+begun to drift. The doctrine binds
+extractions; the drift gates hold them. A piece born in aps-common, like the
+startup screen and the spinner, is written here once and copied from here.
 _Avoid_: shared library, refactor (a library suggests a published dependency;
 this is the same code, moved once)
 
@@ -102,7 +121,8 @@ app, never from here)
 The consequence of the committed subtree: the package cannot move without
 every consumer moving with it. A breaking change leaves recursos-humanos's,
 estadistica's, totem's, territorio's and farmacia's `aps-drift` CI gates red
-until each re-syncs and commits. epidemiologia consumes the JS half only and carries no drift gate —
-the fence's one declared gap.
+until each re-syncs and commits. APS-Conecta/.github#117 adds ia, IntraVox
+and epidemiologia (both halves) and side_menu (the JS half), each with a
+drift gate in CI.
 _Avoid_: version pin, breaking-change policy (there is no version and no
 semver contract; the fence is the red gate itself)
