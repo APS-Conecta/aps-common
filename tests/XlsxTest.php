@@ -186,6 +186,69 @@ class XlsxTest extends TestCase {
 		$this->assertRefused('La planilla es demasiado grande para leerla (más de un millón de celdas).');
 	}
 
+	/** @return iterable<string, array{string, array{text: string, type: string}}> */
+	public static function savedCells(): iterable {
+		yield 'a number' => ['<c r="A1"><v>7.5</v></c>', ['text' => '7.5', 'type' => 'number']];
+		yield 'a number, its type written out' => ['<c r="A1" t="n"><v>7.5</v></c>', ['text' => '7.5', 'type' => 'number']];
+		yield 'a number keeps its stored digits' => ['<c r="A1"><v>2.5000000000000001E-2</v></c>', ['text' => '2.5000000000000001E-2', 'type' => 'number']];
+		yield 'a date, a number with a style' => ['<c r="A1" s="1"><v>46381</v></c>', ['text' => '46381', 'type' => 'number']];
+		yield 'a boolean' => ['<c r="A1" t="b"><v>1</v></c>', ['text' => '1', 'type' => 'boolean']];
+		yield 'a formula that gives a boolean' => ['<c r="A1" t="b"><f>1&gt;2</f><v>0</v></c>', ['text' => '0', 'type' => 'boolean']];
+		yield 'an error' => ['<c r="A1" t="e"><f>NA()</f><v>#N/A</v></c>', ['text' => '#N/A', 'type' => 'error']];
+		yield 'a shared string that looks like a number' => ['<c r="A1" t="s"><v>0</v></c>', ['text' => '500', 'type' => 'text']];
+		yield 'an inline string' => ['<c r="A1" t="inlineStr"><is><t>007</t></is></c>', ['text' => '007', 'type' => 'text']];
+		yield 'a formula that gives text' => ['<c r="A1" t="str"><f>"a"&amp;"b"</f><v>ab</v></c>', ['text' => 'ab', 'type' => 'text']];
+		yield 'a formula that gives empty text' => ['<c r="A1" t="str"><f>""</f><v></v></c>', ['text' => '', 'type' => 'text']];
+		yield 'an ISO 8601 date, as Strict OOXML saves it' => ['<c r="A1" t="d"><v>2026-12-25</v></c>', ['text' => '2026-12-25', 'type' => 'text']];
+		yield 'a formula nobody calculated' => ['<c r="A1"><f>1+1</f><v></v></c>', ['text' => '', 'type' => 'blank']];
+		yield 'a blank cell with a style' => ['<c r="A1" s="1"/>', ['text' => '', 'type' => 'blank']];
+		yield 'no cell' => ['', ['text' => '', 'type' => 'blank']];
+	}
+
+	/**
+	 * @dataProvider savedCells
+	 * @param array{text: string, type: string} $expected
+	 */
+	public function testTypedRowsGiveEachCellsTextAndType(string $cell, array $expected): void {
+		$this->workbook('<row r="1">' . $cell . '<c r="B1" t="s"><v>1</v></c></row>', [
+			'xl/sharedStrings.xml' => '<sst><si><t>500</t></si><si><t>fin</t></si></sst>',
+		]);
+
+		self::assertSame([[$expected, ['text' => 'fin', 'type' => 'text']]], XlsxReader::typedRows($this->path));
+	}
+
+	public function testAnErrorCellKeepsItsPlaceInTypedRowsAlone(): void {
+		$this->workbook('<row r="2"><c r="A2"><v>1</v></c><c r="B2" t="e"><v>#REF!</v></c></row><row r="3"><c r="A3" t="e"><v>#N/A</v></c></row>');
+
+		self::assertSame([[null], ['1']], XlsxReader::rows($this->path));
+		self::assertSame([
+			[['text' => '', 'type' => 'blank']],
+			[['text' => '1', 'type' => 'number'], ['text' => '#REF!', 'type' => 'error']],
+			[['text' => '#N/A', 'type' => 'error']],
+		], XlsxReader::typedRows($this->path));
+	}
+
+	public function testTypedRowsHoldTheSizeLimit(): void {
+		$this->inflatingTo(self::MEGABYTES_20);
+		self::assertSame([[['text' => '1', 'type' => 'number']]], XlsxReader::typedRows($this->path));
+
+		$this->inflatingTo(self::MEGABYTES_20 + 1);
+		$this->expectException(InvalidXlsxException::class);
+		$this->expectExceptionMessage('más de 20 MB descomprimida');
+		XlsxReader::typedRows($this->path);
+	}
+
+	public function testTypedRowsHoldTheCellLimit(): void {
+		$this->workbook('<row r="1000000"><c r="A1000000"><v>1</v></c></row>');
+		$rows = count(XlsxReader::typedRows($this->path));
+		self::assertSame(1_000_000, $rows);
+
+		$this->workbook('<row r="1000000"><c r="B1000000"><v>1</v></c></row>');
+		$this->expectException(InvalidXlsxException::class);
+		$this->expectExceptionMessage('más de un millón de celdas');
+		XlsxReader::typedRows($this->path);
+	}
+
 	private function assertRefused(string $sentence): void {
 		try {
 			XlsxReader::rows($this->path);
