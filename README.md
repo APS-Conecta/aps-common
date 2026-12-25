@@ -17,7 +17,7 @@ Reglas de texto compartidas por las aplicaciones propias de APS Conecta: dialect
 - Muestra que una aplicación está cargando: `StartupScreen`, en PHP, es la pantalla de inicio, con el indicador de carga de Nextcloud centrado y, si la aplicación no parte en 20 segundos, una línea que lo dice; `Spinner`, en `js/spinner.js`, es el indicador de las esperas dentro de la aplicación y del botón ocupado. Más abajo está [cómo se usan](#pantalla-de-inicio-e-indicador-de-carga).
 - Es una biblioteca de Composer, no una aplicación: no tiene `appinfo`, rutas ni base de datos, solo los traits `Refuses` y `RefusesOcs` dependen de clases OCP y la batería de pruebas del paquete no los carga.
 
-## Pantalla de inicio e indicador de carga
+### Pantalla de inicio e indicador de carga
 
 La pantalla de inicio va en la plantilla, dentro del punto de montaje, con el nombre de la aplicación que la persona ve. Vue la quita al partir:
 
