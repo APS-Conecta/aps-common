@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 APS Conecta
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import { h } from 'vue'
+import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 
 /**
  * The one spinner of a wait inside an app: NcLoadingIcon at 32 px, or at 20 px as a button's icon, with no text on
