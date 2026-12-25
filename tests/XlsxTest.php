@@ -217,6 +217,18 @@ class XlsxTest extends TestCase {
 		self::assertSame([[$expected, ['text' => 'fin', 'type' => 'text']]], XlsxReader::typedRows($this->path));
 	}
 
+	public function testTypedRowsTellTheFiveTypesApartInOneRow(): void {
+		$this->workbook('<row r="1"><c r="A1" t="e"><v>#N/A</v></c><c r="B1"><v>7.5</v></c><c r="C1" t="b"><v>1</v></c><c r="D1" s="1"/><c r="E1" t="inlineStr"><is><t>007</t></is></c></row>');
+
+		self::assertSame([[
+			['text' => '#N/A', 'type' => 'error'],
+			['text' => '7.5', 'type' => 'number'],
+			['text' => '1', 'type' => 'boolean'],
+			['text' => '', 'type' => 'blank'],
+			['text' => '007', 'type' => 'text'],
+		]], XlsxReader::typedRows($this->path));
+	}
+
 	public function testAnErrorCellKeepsItsPlaceInTypedRowsAlone(): void {
 		$this->workbook('<row r="2"><c r="A2"><v>1</v></c><c r="B2" t="e"><v>#REF!</v></c></row><row r="3"><c r="A3" t="e"><v>#N/A</v></c></row>');
 
