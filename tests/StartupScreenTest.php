@@ -47,9 +47,9 @@ class StartupScreenTest extends TestCase {
 		$page = self::page('Farmacia');
 
 		$css = $page->query('//style')->item(0)->textContent;
-		self::assertMatchesRegularExpression('/ p \{[^}]*visibility: hidden;[^}]*animation: (\S+) 0s 20s forwards;/', $css);
+		self::assertSame(1, preg_match('/ p \{[^}]*visibility: hidden;[^}]*animation: (\S+) 0s 20s forwards;/', $css, $reveal));
 		self::assertMatchesRegularExpression('/\.icon-loading \{ grid-row: 2; \}.* p \{ grid-row: 3;/s', $css);
-		self::assertMatchesRegularExpression('/@keyframes (\S+) \{\s*to \{ visibility: visible; \}/', $css);
+		self::assertMatchesRegularExpression('/@keyframes ' . preg_quote($reveal[1], '/') . ' \{\s*to \{ visibility: visible; \}/', $css);
 		self::assertSame(0, $page->query('//script|//noscript|//@onload|//@onerror')->length);
 	}
 
