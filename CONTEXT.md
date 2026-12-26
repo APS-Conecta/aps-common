@@ -85,9 +85,10 @@ only one that is switched off)
 
 **Spinner**:
 The one drawing of a wait inside an app (`js/spinner.js` `Spinner`):
-NcLoadingIcon at 32 px with no text on screen, named «Cargando…» for screen
-readers unless the caller names the wait, and at 20 px as the icon of a busy
-button, which is disabled and keeps its plain label.
+NcLoadingIcon with the startup screen's ring of 32 px and no text on screen,
+named «Cargando…» for screen readers unless the caller names the wait, and at
+20 px as the icon of a busy button, which is disabled and keeps its plain
+label.
 _Avoid_: loader, progress (it says that something is under way, never how far)
 
 ### Doctrine

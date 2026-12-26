@@ -41,13 +41,13 @@ function drawn(wrapper) {
 	}
 }
 
-test('a wait in a view is 32 px, with no text, named «Cargando…»', () => {
-	assert.deepEqual(drawn(mount(Spinner)), { size: ['32', '32'], role: 'img', label: 'Cargando…', text: '' })
+test('a wait in a view has a ring of 32 px, with no text, named «Cargando…»', () => {
+	assert.deepEqual(drawn(mount(Spinner)), { size: ['38', '38'], role: 'img', label: 'Cargando…', text: '' })
 })
 
 test('a wait takes the name the view gives it', () => {
 	const wrapper = mount(Spinner, { props: { label: 'Cargando las calles…' } })
-	assert.deepEqual(drawn(wrapper), { size: ['32', '32'], role: 'img', label: 'Cargando las calles…', text: '' })
+	assert.deepEqual(drawn(wrapper), { size: ['38', '38'], role: 'img', label: 'Cargando las calles…', text: '' })
 })
 
 test('in a button it is the 20 px icon beside the plain label', () => {
