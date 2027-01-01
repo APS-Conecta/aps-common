@@ -129,7 +129,7 @@ class XlsxTest extends TestCase {
 		self::assertSame([["a\u{FFFD}b"]], XlsxReader::rows($this->path));
 	}
 
-	/** What Excel writes and XlsxWriter does not: shared strings, numbers, booleans, errors, bare rows. */
+	/** What Excel writes and XlsxWriter does not: shared strings, booleans, errors, bare rows. */
 	public function testReadsTheFirstSheetAsExcelSavesIt(): void {
 		$this->workbook(
 			'<row r="2"><c r="A2" t="s"><v>0</v></c><c r="B2"><v>7.5</v></c><c r="C2" t="b"><v>1</v></c>'
