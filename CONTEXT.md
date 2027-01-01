@@ -68,8 +68,8 @@ display policy)
 **Workbook**:
 An Excel file (.xlsx) as the apps exchange it: one sheet of rows of cells,
 the shape the CSV dialect reads (`src/XlsxReader.php`, `src/XlsxWriter.php`).
-Every cell is written as text; formulas, styles and number formats are not
-read.
+A number is written as a number and a string as text; formulas, styles and
+number formats are not read.
 _Avoid_: document (here a Workbook holds rows of cells, nothing else)
 
 ### Loading

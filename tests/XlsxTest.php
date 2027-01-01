@@ -40,6 +40,75 @@ class XlsxTest extends TestCase {
 		self::assertSame($rows, XlsxReader::rows($this->path));
 	}
 
+	public function testANumberIsWrittenAsANumberAndAStringAsText(): void {
+		XlsxWriter::write($this->path, [[1004, 12.5, '007', '=1+1']]);
+
+		self::assertSame([[
+			['text' => '1004', 'type' => 'number'],
+			['text' => '12.5', 'type' => 'number'],
+			['text' => '007', 'type' => 'text'],
+			['text' => '=1+1', 'type' => 'text'],
+		]], XlsxReader::typedRows($this->path));
+	}
+
+	/** @return iterable<string, array{int|float, string}> */
+	public static function numbers(): iterable {
+		yield 'zero' => [0, '0'];
+		yield 'a negative integer' => [-3, '-3'];
+		yield 'the largest integer' => [PHP_INT_MAX, '9223372036854775807'];
+		yield 'a whole float' => [1004.0, '1004'];
+		yield 'a negative float' => [-0.5, '-0.5'];
+		yield 'a float with all its digits' => [0.1 + 0.2, '0.30000000000000004'];
+		yield 'a float PHP prints with an exponent' => [1.5e-7, '0.00000015'];
+		yield 'a large float PHP prints with an exponent' => [1e20, '100000000000000000000'];
+		yield 'the last of 53 decimals' => [1e-53, '0.' . str_repeat('0', 52) . '1'];
+		yield 'past 53 decimals, rounded' => [1e-54, '0.' . str_repeat('0', 53)];
+	}
+
+	/** @dataProvider numbers */
+	public function testANumberKeepsItsDigitsWithoutAnExponent(int|float $number, string $text): void {
+		XlsxWriter::write($this->path, [[$number]]);
+
+		self::assertSame([[['text' => $text, 'type' => 'number']]], XlsxReader::typedRows($this->path));
+	}
+
+	/** @return iterable<string, array{float}> */
+	public static function notNumbers(): iterable {
+		yield 'NaN' => [NAN];
+		yield 'infinity' => [INF];
+		yield 'minus infinity' => [-INF];
+	}
+
+	/** @dataProvider notNumbers */
+	public function testNanAndInfinityAreRefusedAndNothingIsWritten(float $value): void {
+		file_put_contents($this->path, 'before');
+		try {
+			XlsxWriter::write($this->path, [['a'], [$value]]);
+			self::fail('The file was written');
+		} catch (\InvalidArgumentException $e) {
+			self::assertSame('A cell cannot hold NaN or an infinity.', $e->getMessage());
+		}
+		self::assertStringEqualsFile($this->path, 'before');
+	}
+
+	/** Rows of strings and nulls, as farmacia passes them, whatever the strings look like. */
+	public function testRowsOfStringsGiveTheSameSheetXml(): void {
+		XlsxWriter::write($this->path, [['Código', null, ''], ['007', '12.5', '2026-12-31', '=1+1']]);
+
+		$zip = new ZipArchive();
+		$zip->open($this->path);
+		$sheet = $zip->getFromName('xl/worksheets/sheet1.xml');
+		$zip->close();
+		self::assertSame('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n"
+			. '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
+			. '<row r="1"><c r="A1" t="inlineStr"><is><t xml:space="preserve">Código</t></is></c></row>'
+			. '<row r="2"><c r="A2" t="inlineStr"><is><t xml:space="preserve">007</t></is></c>'
+			. '<c r="B2" t="inlineStr"><is><t xml:space="preserve">12.5</t></is></c>'
+			. '<c r="C2" t="inlineStr"><is><t xml:space="preserve">2026-12-31</t></is></c>'
+			. '<c r="D2" t="inlineStr"><is><t xml:space="preserve">=1+1</t></is></c></row>'
+			. '</sheetData></worksheet>', $sheet);
+	}
+
 	public function testABlankCellKeepsItsPosition(): void {
 		XlsxWriter::write($this->path, [['a', null, '', 'd', null], [], [null, 'b']]);
 
@@ -60,7 +129,7 @@ class XlsxTest extends TestCase {
 		self::assertSame([["a\u{FFFD}b"]], XlsxReader::rows($this->path));
 	}
 
-	/** What Excel writes and XlsxWriter does not: shared strings, numbers, booleans, errors, bare rows. */
+	/** What Excel writes and XlsxWriter does not: shared strings, booleans, errors, bare rows. */
 	public function testReadsTheFirstSheetAsExcelSavesIt(): void {
 		$this->workbook(
 			'<row r="2"><c r="A2" t="s"><v>0</v></c><c r="B2"><v>7.5</v></c><c r="C2" t="b"><v>1</v></c>'
